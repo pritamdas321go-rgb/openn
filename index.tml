@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>For Prapti</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #0b0d17;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .font-handwriting {
+      font-family: 'Caveat', cursive;
+    }
+
+    /* Mobile-First Responsive Container (Full viewport on mobile, centered phone shell on desktop) */
+    .mobile-stage-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 460px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0d1124 0%, #171c36 52%, #1d1829 100%);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Dialogue Card at Bottom Half of Screen */
+    .dialogue-card {
+      background: linear-gradient(180deg, rgba(254, 250, 245, 0.97) 0%, rgba(246, 237, 227, 0.96) 100%);
+      border-top: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 -16px 45px rgba(5, 7, 18, 0.72);
+      color: #2c221e;
+    }
+
+    .glass-chip {
+      background: rgba(18, 22, 42, 0.72);
+      border: 1px solid rgba(255, 236, 210, 0.22);
+      backdrop-filter: blur(10px);
+      color: #fdf6ec;
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+    .glass-chip:active {
+      transform: scale(0.94);
+    }
+
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-bubble {
+      animation: bubblePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .word-token {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .word-token.shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .dialogue-scroll::-webkit-scrollbar {
+      width: 3px;
+    }
+    .dialogue-scroll::-webkit-scrollbar-thumb {
+      background: #cbb3a0;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mobile-stage-shell">
+
+    <!-- Top Floating Controls (Mobile Safe-Area Friendly) -->
+    <header class="absolute top-0 inset-x-0 z-30 px-3.5 pt-3 flex items-center justify-between pointer-events-none">
+      <div class="glass-chip pointer-events-auto px-3 py-1.5 rounded-full flex items-center gap-2 text-[11px] font-medium">
+        <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+        <span>For Prapti</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <button
+          id="lantern-btn"
+          type="button"
+          class="glass-chip px-3 py-1.5 rounded-full text-[11px] font-medium cursor-pointer"
+        >
+          🏮 Wish
+        </button>
+        <button
+          id="audio-btn"
+          type="button"
+          class="glass-chip px-3 py-1.5 rounded-full text-[11px] font-medium cursor-pointer"
+        >
+          🎵 Sound
+        </button>
+      </div>
+    </header>
+
+    <!-- UPPER HALF (48%): LIVE ANIMATED CHARACTER SCENE -->
+    <div id="canvas-zone" class="relative w-full h-[48%] shrink-0 overflow-hidden">
+      <canvas id="character-canvas" class="block w-full h-full cursor-pointer"></canvas>
+
+      <!-- Tiny Tap Hint on Character Stage -->
+      <div class="absolute bottom-2.5 right-3 z-20 px-2.5 py-0.5 rounded-full bg-black/35 text-[10px] text-amber-100/80 pointer-events-none">
+        tap characters or sky ✨
+      </div>
+    </div>
+
+    <!-- LOWER HALF (52%): CLEAN STORY DIALOGUE BOX (NO CRINGE HEADINGS) -->
+    <section class="dialogue-card relative z-20 flex-1 rounded-t-3xl px-5 pt-4 pb-5 flex flex-col justify-between overflow-hidden">
+
+      <!-- Progress Dots + Tiny Counter -->
+      <div class="flex items-center justify-between mb-2 shrink-0">
+        <div id="dots-row" class="flex items-center gap-1.5"></div>
+        <span id="step-counter" class="text-[11px] font-semibold tracking-wider text-[#9a7b66]">
+          1 / 4
+        </span>
+      </div>
+
+      <!-- Scrollable Animated Speech Text + Cute Interactive Action -->
+      <div id="dialogue-scroll-box" class="dialogue-scroll flex-1 overflow-y-auto pr-1 space-y-3">
+        <p
+          id="dialogue-text"
+          class="font-handwriting text-[23px] sm:text-[25px] leading-[1.38] text-[#2e221d] whitespace-pre-line"
+        ></p>
+
+        <!-- Scene-Specific Cute Interactive Pill -->
+        <div id="scene-action-slot"></div>
+      </div>
+
+      <!-- Bottom Thumb-Friendly Navigation Buttons -->
+      <div class="pt-3 mt-1 border-t border-[#e6d8c8] flex items-center justify-between gap-2.5 shrink-0">
+        <button
+          id="prev-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-full bg-[#efe3d5] hover:bg-[#e5d4c2] text-[#4a372e] text-xs font-semibold transition active:scale-95 disabled:opacity-35 cursor-pointer"
+        >
+          ← Back
+        </button>
+
+        <button
+          id="next-btn"
+          type="button"
+          class="flex-1 py-2.5 px-5 rounded-full bg-gradient-to-r from-[#d97757] to-[#be4b68] text-white text-xs font-semibold tracking-wide shadow-md transition active:scale-95 cursor-pointer"
+        >
+          Next →
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. SOFT AMBIENT PIANO & RAIN SYNTHESIZER
+     * =========================================================================
+     */
+    let audioCtx = null;
+    let isPlaying = false;
+    let chordLoop = null;
+    let rainNode = null;
+
+    const CHORDS = [
+      [220.00, 261.63, 329.63, 493.88],
+      [174.61, 220.00, 261.63, 329.63],
+      [130.81, 196.00, 246.94, 329.63],
+      [164.81, 196.00, 246.94, 293.66]
+    ];
+    let chordIdx = 0;
+
+    function startAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (isPlaying) return;
+        isPlaying = true;
+        document.getElementById('audio-btn').textContent = '🎵 Playing';
+
+        const len = audioCtx.sampleRate * 2;
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+
+        rainNode = audioCtx.createBufferSource();
+        rainNode.buffer = buf;
+        rainNode.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 460;
+
+        const rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0.02;
+
+        rainNode.connect(filter);
+        filter.connect(rainGain);
+        rainGain.connect(audioCtx.destination);
+        rainNode.start();
+
+        const playNextChord = () => {
+          if (!isPlaying || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          const notes = CHORDS[chordIdx % CHORDS.length];
+          chordIdx++;
+          notes.forEach((f, i) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + i * 0.45);
+            g.gain.setValueAtTime(0.0001, now + i * 0.45);
+            g.gain.exponentialRampToValueAtTime(0.038, now + i * 0.45 + 0.08);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.45 + 3.4);
+            osc.connect(g);
+            g.connect(audioCtx.destination);
+            osc.start(now + i * 0.45);
+            osc.stop(now + i * 0.45 + 3.5);
+          });
+        };
+
+        playNextChord();
+        chordLoop = setInterval(playNextChord, 3900);
+      } catch (e) {}
+    }
+
+    function toggleAudio() {
+      if (isPlaying) {
+        isPlaying = false;
+        clearInterval(chordLoop);
+        if (rainNode) {
+          try { rainNode.stop(); } catch (e) {}
+          rainNode = null;
+        }
+        document.getElementById('audio-btn').textContent = '🔇 Muted';
+      } else {
+        startAudio();
+      }
+    }
+
+    document.getElementById('audio-btn').addEventListener('click', toggleAudio);
+    ['pointerdown', 'touchstart', 'click'].forEach((evt) => {
+      window.addEventListener(evt, startAudio, { once: true, passive: true });
+    });
+
+    /**
+     * =========================================================================
+     * 2. STORY SCENES (4 ANIMATED CHARACTER ACTS — ZERO HEADINGS)
+     * =========================================================================
+     */
+    let shibaPats = 0;
+    let dreamIdx = 0;
+    const DREAMS = [
+      '🎨 Painting together late at night for Paints & Brushes',
+      '🏔️ Watching sunrise in the mountains with warm mugs',
+      '🐾 Walking our sleepy golden Shiba pup side by side',
+      '✨ Simply sitting in peace—no stress, just comfort'
+    ];
+
+    function triggerPatShiba() {
+      shibaPats++;
+      characterReaction = 'happy';
+      reactionTimer = 1.6;
+      const el = document.getElementById('pat-feedback');
+      if (el) el.textContent = `Tail wagging! (${shibaPats} pat${shibaPats > 1 ? 's' : ''} ♥)`;
+      spawnFloatingHeart(W * 0.72, H * 0.68);
+      spawnLantern(W * 0.72, H * 0.65);
+    }
+
+    function triggerNextDream() {
+      const box = document.getElementById('dream-slip');
+      if (!box) return;
+      box.textContent = DREAMS[dreamIdx % DREAMS.length];
+      dreamIdx++;
+      characterReaction = 'dreamy';
+      reactionTimer = 1.6;
+      spawnFloatingHeart(W * 0.48, H * 0.56);
+      spawnLantern(W * 0.35 + Math.random() * W * 0.3, H * 0.72);
+    }
+
+    function triggerLanternShower() {
+      characterReaction = 'wave';
+      reactionTimer = 1.8;
+      for (let i = 0; i < 6; i++) {
+        spawnLantern(W * (0.15 + Math.random() * 0.7), H * 0.88 + i * 18);
+      }
+      spawnFloatingHeart(W * 0.48, H * 0.55);
+    }
+
+    const SCENES = [
+      {
+        mood: 'hurt_contrast',
+        bubbleText: 'Yesterday was so warm...',
+        text: `I am hurt after what just happened—yesterday you reacted so warmly, and today it is the exact same thing all over again.\n\nHow can anyone dream of traveling the world together when keeping a simple door open feels so hard? Your warm reactions made me believe things were truly healing.`,
+        actionHtml: `
+          <div class="rounded-2xl bg-[#f4e8da] border border-[#e2cfb9] p-3 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-lg shrink-0">🐕</span>
+              <div class="min-w-0">
+                <p id="pat-feedback" class="text-xs font-semibold text-[#3b2b23] truncate">Pat the Shiba pup for comfort</p>
+                <p class="text-[10px] text-[#7e6454]">He’s sitting right beside us</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="triggerPatShiba()"
+              class="px-3 py-1.5 rounded-full bg-amber-200 hover:bg-amber-300 text-[#4a3118] text-[11px] font-bold shrink-0 cursor-pointer active:scale-95"
+            >
+              Pat 🐾
+            </button>
+          </div>
+        `
+      },
+      {
+        mood: 'quiet_honesty',
+        bubbleText: 'I won’t ask why anymore...',
+        text: `I won’t tell you to unblock me anymore, and I won’t ask for the reason either.\n\nWhat happened hurt me a lot because this time I was genuinely serious. Yes, I wanted it to be you—but unfortunately, I don’t know what you want, and I never wanted to make you feel uncomfortable.`,
+        actionHtml: `
+          <div class="rounded-2xl bg-[#f4e8da] border border-[#e2cfb9] p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-[#6e5242]">🫙 Little jar of quiet dreams</span>
+              <button
+                type="button"
+                onclick="triggerNextDream()"
+                class="px-3 py-1 rounded-full bg-amber-200 hover:bg-amber-300 text-[#4a3118] text-[11px] font-bold cursor-pointer active:scale-95"
+              >
+                Pick a Slip ✨
+              </button>
+            </div>
+            <p id="dream-slip" class="font-handwriting text-xl text-[#3b2b23] bg-white/75 rounded-xl px-3 py-1.5 border border-[#e4d4c2]">
+              Tap “Pick a Slip” to see one of the dreams I kept for us...
+            </p>
+          </div>
+        `
+      },
+      {
+        mood: 'four_years',
+        bubbleText: '4 years of real feelings...',
+        text: `Just because I always kept reaching out to you doesn’t mean my emotions weren’t real.\n\nFour years of the exact same continuous cycle takes a toll—and with that, the phone will soon shut down, and I won’t try to put effort into charging or repairing this loop again.`,
+        actionHtml: `
+          <div class="rounded-2xl bg-[#f4e8da] border border-[#e2cfb9] p-3 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center text-lg shrink-0">🏮</span>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-[#3b2b23] truncate">Send sky lanterns up</p>
+                <p class="text-[10px] text-[#7e6454]">For every year we crossed paths</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="triggerLanternShower()"
+              class="px-3 py-1.5 rounded-full bg-rose-200 hover:bg-rose-300 text-[#4c1927] text-[11px] font-bold shrink-0 cursor-pointer active:scale-95"
+            >
+              Release ✨
+            </button>
+          </div>
+        `
+      },
+      {
+        mood: 'open_door',
+        bubbleText: 'My door always stays open ♥',
+        text: `My door always stays open for you, if you ever feel like coming back you definitely can (u will not I know hahaha) — but your doors, I don’t know if it will ever again.\n\nThis time I was really serious, no words or website can truly describe how hurt I actually am :) sorry for being so pathetic :)`,
+        actionHtml: `
+          <div class="rounded-2xl bg-[#f4e8da] border border-[#e2cfb9] p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-full bg-amber-100 border border-amber-300 flex items-center justify-center text-base">🚪</span>
+              <div>
+                <p class="text-xs font-semibold text-[#3b2b23]">Door stays unlocked</p>
+                <p class="text-[10px] text-[#7e6454]">Always wishing you peace, Prapti</p>
+              </div>
+            </div>
+            <span class="font-handwriting text-xl font-bold text-[#9c5a44]">Always ♥</span>
+          </div>
+        `
+      }
+    ];
+
+    let currentScene = 0;
+    let wordTimers = [];
+
+    function renderDots() {
+      const row = document.getElementById('dots-row');
+      row.innerHTML = SCENES.map(
+        (_, i) => `
+          <button
+            type="button"
+            onclick="goToScene(${i})"
+            class="h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+              i === currentScene ? 'w-7 bg-[#be4b68]' : 'w-2 bg-[#d5c3b2]'
+            }"
+          ></button>
+        `
+      ).join('');
+    }
+
+    function revealDialogueWords(str) {
+      wordTimers.forEach((t) => clearTimeout(t));
+      wordTimers = [];
+
+      const box = document.getElementById('dialogue-text');
+      box.innerHTML = '';
+
+      const lines = str.split('\n');
+      const tokens = [];
+
+      lines.forEach((line, lIdx) => {
+        if (line.trim() === '') {
+          box.appendChild(document.createElement('br'));
+          return;
+        }
+        line.split(/(\s+)/).forEach((part) => {
+          if (/^\s+$/.test(part)) {
+            box.appendChild(document.createTextNode(' '));
+          } else if (part.length > 0) {
+            const sp = document.createElement('span');
+            sp.className = 'word-token';
+            sp.textContent = part;
+            box.appendChild(sp);
+            tokens.push(sp);
+          }
+        });
+        if (lIdx < lines.length - 1) box.appendChild(document.createElement('br'));
+      });
+
+      tokens.forEach((sp, idx) => {
+        const timer = setTimeout(() => sp.classList.add('shown'), idx * 28);
+        wordTimers.push(timer);
+      });
+    }
+
+    function goToScene(idx) {
+      currentScene = Math.max(0, Math.min(SCENES.length - 1, idx));
+      const s = SCENES[currentScene];
+
+      document.getElementById('dialogue-scroll-box').scrollTop = 0;
+      revealDialogueWords(s.text);
+      document.getElementById('scene-action-slot').innerHTML = s.actionHtml || '';
+      document.getElementById('step-counter').textContent = `${currentScene + 1} / ${SCENES.length}`;
+      document.getElementById('prev-btn').disabled = currentScene === 0;
+      document.getElementById('next-btn').textContent =
+        currentScene === SCENES.length - 1 ? 'Replay From Start ↺' : 'Continue →';
+
+      renderDots();
+      characterReaction = 'explain';
+      reactionTimer = 2.2;
+      spawnFloatingHeart(W * 0.45, H * 0.56);
+    }
+
+    document.getElementById('prev-btn').addEventListener('click', () => goToScene(currentScene - 1));
+    document.getElementById('next-btn').addEventListener('click', () => {
+      if (currentScene === SCENES.length - 1) goToScene(0);
+      else goToScene(currentScene + 1);
+    });
+
+    /**
+     * =========================================================================
+     * 3. EXPRESSIVE ANIMATED CHARACTERS & NIGHT SKY CANVAS (MOBILE-SCALED)
+     * =========================================================================
+     */
+    const canvasZone = document.getElementById('canvas-zone');
+    const canvas = document.getElementById('character-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let W = 390;
+    let H = 360;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    let stars = [];
+    let lanterns = [];
+    let hearts = [];
+    let characterReaction = 'explain';
+    let reactionTimer = 0;
+
+    function resizeCanvas() {
+      const rect = canvasZone.getBoundingClientRect();
+      W = rect.width;
+      H = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      stars = Array.from({ length: 48 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.72,
+        r: 0.7 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.4 + Math.random() * 2.2
+      }));
+    }
+
+    function spawnLantern(x, y) {
+      lanterns.push({
+        x: x ?? Math.random() * W,
+        y: y ?? H + 20,
+        vy: -0.55 - Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2,
+        scale: 0.55 + Math.random() * 0.45
+      });
+    }
+
+    function spawnFloatingHeart(x, y) {
+      hearts.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: -1.1 - Math.random() * 0.6,
+        life: 1,
+        scale: 0.8 + Math.random() * 0.45
+      });
+    }
+
+    for (let i = 0; i < 9; i++) {
+      spawnLantern(Math.random() * 380, Math.random() * 320);
+    }
+
+    document.getElementById('lantern-btn').addEventListener('click', () => {
+      startAudio();
+      triggerLanternShower();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      startAudio();
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      // Check if user tapped near the characters or Shiba pup!
+      if (py > H * 0.48) {
+        characterReaction = 'happy';
+        reactionTimer = 1.8;
+        spawnFloatingHeart(px, py - 10);
+        spawnFloatingHeart(px + 14, py - 22);
+      } else {
+        spawnLantern(px, py);
+      }
+    });
+
+    function drawSpeechBubble(x, y, text) {
+      ctx.save();
+      ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+      const padX = 12;
+      const textW = ctx.measureText(text).width;
+      const boxW = textW + padX * 2;
+      const boxH = 28;
+      const bx = Math.max(10, Math.min(W - boxW - 10, x - boxW / 2));
+      const by = y - boxH;
+
+      // Soft White Speech Bubble
+      ctx.fillStyle = 'rgba(255, 251, 245, 0.95)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, boxH, 14);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Little Bubble Tail Pointing to Boy Character
+      ctx.beginPath();
+      ctx.moveTo(x - 5, by + boxH);
+      ctx.lineTo(x, by + boxH + 7);
+      ctx.lineTo(x + 5, by + boxH);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#33221c';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + boxW / 2, by + boxH / 2 + 0.5);
+      ctx.restore();
+    }
+
+    function drawExpressiveCharacters(t, dt) {
+      if (reactionTimer > 0) {
+        reactionTimer -= dt;
+        if (reactionTimer <= 0) characterReaction = 'idle';
+      }
+
+      const groundY = H * 0.88;
+      const breathe = Math.sin(t * 2.6) * 2.2;
+      const talkBob = characterReaction === 'explain' ? Math.abs(Math.sin(t * 9)) * 2.5 : 0;
+      const happyJump = characterReaction === 'happy' ? Math.abs(Math.sin(t * 8)) * 9 : 0;
+
+      // Soft Meadow Hill at Bottom of Upper Stage
+      const hillGrad = ctx.createLinearGradient(0, groundY - 12, 0, H);
+      hillGrad.addColorStop(0, '#1e2847');
+      hillGrad.addColorStop(1, '#101529');
+      ctx.fillStyle = hillGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, groundY + 2);
+      ctx.quadraticCurveTo(W * 0.5, groundY - 14, W, groundY + 4);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Warm Spotlight Glow Behind Characters
+      const spot = ctx.createRadialGradient(W * 0.5, groundY - 45, 10, W * 0.5, groundY - 45, 130);
+      spot.addColorStop(0, 'rgba(251, 191, 36, 0.2)');
+      spot.addColorStop(0.55, 'rgba(244, 114, 182, 0.12)');
+      spot.addColorStop(1, 'rgba(13, 17, 36, 0)');
+      ctx.fillStyle = spot;
+      ctx.beginPath();
+      ctx.arc(W * 0.5, groundY - 45, 130, 0, Math.PI * 2);
+      ctx.fill();
+
+      // -------------------------------------------------------------------
+      // CHARACTER 1: HIM (Expressive Anime Chibi Boy Explaining & Gesturing)
+      // -------------------------------------------------------------------
+      const boyX = W * 0.36;
+      const boyY = groundY - happyJump;
+      ctx.save();
+      ctx.translate(boyX, boyY);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, 4 + happyJump, 18, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Legs
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-6, -18);
+      ctx.lineTo(-7, 2);
+      ctx.moveTo(6, -18);
+      ctx.lineTo(7, 2);
+      ctx.stroke();
+
+      // Cozy Sweater / Jacket
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath();
+      ctx.roundRect(-14, -46 + breathe * 0.5, 28, 30, 9);
+      ctx.fill();
+
+      // Animated Gesturing Arm (Explaining towards Her!)
+      const gestureAngle =
+        characterReaction === 'explain'
+          ? -0.5 + Math.sin(t * 7) * 0.35
+          : characterReaction === 'wave'
+          ? -1.1 + Math.sin(t * 10) * 0.45
+          : -0.25 + Math.sin(t * 2.5) * 0.08;
+
+      ctx.save();
+      ctx.translate(12, -38 + breathe * 0.5);
+      ctx.rotate(gestureAngle);
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(15, 4);
+      ctx.stroke();
+      ctx.fillStyle = '#fde6d8';
+      ctx.beginPath();
+      ctx.arc(17, 4, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Big Cute Chibi Anime Head
+      const headY = -64 + breathe - talkBob * 0.5;
+      ctx.fillStyle = '#fde6d8';
+      ctx.beginPath();
+      ctx.arc(0, headY, 19, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Styled Hair
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.arc(0, headY - 3, 20, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.fill();
+      // Cute Hair Tufts
+      ctx.beginPath();
+      ctx.moveTo(-14, headY - 12);
+      ctx.lineTo(-6, headY - 4);
+      ctx.lineTo(-2, headY - 13);
+      ctx.lineTo(5, headY - 3);
+      ctx.lineTo(12, headY - 12);
+      ctx.fill();
+
+      // Expressive Anime Eyes (Looking toward Prapti on the right!)
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.ellipse(-4, headY + 1, 2.3, 3.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(8, headY + 1, 2.3, 3.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Eye Shine
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-3.2, headY - 0.5, 1, 0, Math.PI * 2);
+      ctx.arc(8.8, headY - 0.5, 1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Soft Blush
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(-8, headY + 5, 3.5, 2, 0, 0, Math.PI * 2);
+      ctx.ellipse(12, headY + 5, 3.5, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Animated Talking / Smiling Mouth
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      if (characterReaction === 'explain' && Math.sin(t * 12) > 0) {
+        ctx.arc(2, headY + 7, 2.6, 0, Math.PI * 2);
+      } else {
+        ctx.arc(2, headY + 6, 3.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Speech Bubble Above Boy Character
+      const currentBubble = SCENES[currentScene].bubbleText;
+      drawSpeechBubble(boyX + 6, boyY - 94 + breathe, currentBubble);
+
+      // -------------------------------------------------------------------
+      // CHARACTER 2: PRAPTI / NUNU (Cute Anime Girl Listening & Reacting)
+      // -------------------------------------------------------------------
+      const girlX = W * 0.58;
+      const girlBob = Math.sin(t * 2.6 + 1.1) * 2.2;
+      const girlTilt =
+        currentScene === 0
+          ? -0.06
+          : currentScene === 3
+          ? 0.05
+          : Math.sin(t * 1.8) * 0.04;
+
+      ctx.save();
+      ctx.translate(girlX, groundY);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 17, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Long Flowing Dark Hair Behind
+      const hairSway = Math.sin(t * 3.2) * 3.5;
+      ctx.fillStyle = '#1e1338';
+      ctx.beginPath();
+      ctx.moveTo(-16, -66 + girlBob);
+      ctx.quadraticCurveTo(-22 + hairSway, -30, -17 + hairSway, -8);
+      ctx.lineTo(17 + hairSway, -8);
+      ctx.quadraticCurveTo(22 + hairSway, -30, 16, -66 + girlBob);
+      ctx.closePath();
+      ctx.fill();
+
+      // Legs
+      ctx.strokeStyle = '#fda4af';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-5, -16);
+      ctx.lineTo(-5, 2);
+      ctx.moveTo(5, -16);
+      ctx.lineTo(5, 2);
+      ctx.stroke();
+
+      // Cute Rose-Pink Dress / Cardigan
+      const dressGrad = ctx.createLinearGradient(0, -45, 0, -12);
+      dressGrad.addColorStop(0, '#f472b6');
+      dressGrad.addColorStop(1, '#db2777');
+      ctx.fillStyle = dressGrad;
+      ctx.beginPath();
+      ctx.moveTo(-12, -44 + girlBob * 0.5);
+      ctx.lineTo(12, -44 + girlBob * 0.5);
+      ctx.lineTo(16, -12);
+      ctx.lineTo(-16, -12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Head with Cute Head-Tilt
+      ctx.save();
+      ctx.translate(0, -61 + girlBob);
+      ctx.rotate(girlTilt);
+
+      ctx.fillStyle = '#fde6d8';
+      ctx.beginPath();
+      ctx.arc(0, 0, 18.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair Bangs & Butterfly Clip
+      ctx.fillStyle = '#1e1338';
+      ctx.beginPath();
+      ctx.arc(0, -3, 19.5, Math.PI * 0.9, Math.PI * 2.1);
+      ctx.fill();
+
+      ctx.fillStyle = '#f9a8d4';
+      ctx.beginPath();
+      ctx.ellipse(12, -13, 4.5, 2.8, 0.4, 0, Math.PI * 2);
+      ctx.ellipse(8, -16, 3.8, 2.2, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Big Sparkling Anime Eyes Looking Back at Him
+      ctx.fillStyle = '#1e1338';
+      ctx.beginPath();
+      ctx.ellipse(-7, 1, 2.5, 3.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(5, 1, 2.5, 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-7.6, -0.6, 1.1, 0, Math.PI * 2);
+      ctx.arc(4.4, -0.6, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rosy Cheeks
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.5)';
+      ctx.beginPath();
+      ctx.ellipse(-11, 5, 3.5, 2, 0, 0, Math.PI * 2);
+      ctx.ellipse(9, 5, 3.5, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gentle Expression
+      ctx.strokeStyle = '#831843';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      if (characterReaction === 'happy' || currentScene === 3) {
+        ctx.arc(-1, 6, 3.2, 0.15 * Math.PI, 0.85 * Math.PI);
+      } else {
+        ctx.moveTo(-4, 7);
+        ctx.quadraticCurveTo(-1, 8.5, 2, 7);
+      }
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.restore();
+
+      // -------------------------------------------------------------------
+      // CHARACTER 3: CUTE SHIBA PUP SITTING & WAGGING TAIL ON THE RIGHT
+      // -------------------------------------------------------------------
+      const dogX = W * 0.77;
+      const dogBob = Math.abs(Math.sin(t * 5.5)) * (characterReaction === 'happy' ? 5 : 1.5);
+      const tailWag = Math.sin(t * (characterReaction === 'happy' ? 16 : 8)) * 0.45;
+
+      ctx.save();
+      ctx.translate(dogX, groundY - dogBob);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(0, 4 + dogBob, 14, 3.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wagging Tail
+      ctx.save();
+      ctx.translate(11, -10);
+      ctx.rotate(tailWag);
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(4, -4, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Pup Body
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 11, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.ellipse(-4, -9, 6.5, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pup Head & Ears
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(-2, -25, 11.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-10, -33);
+      ctx.lineTo(-12, -43);
+      ctx.lineTo(-4, -35);
+      ctx.moveTo(2, -35);
+      ctx.lineTo(8, -43);
+      ctx.lineTo(8, -32);
+      ctx.fill();
+
+      // Cream Muzzle & Happy Eyes
+      ctx.fillStyle = '#fffbeb';
+      ctx.beginPath();
+      ctx.ellipse(-5, -22, 8, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#291509';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.arc(-8, -26, 2, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-1, -26, 2, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.arc(-7, -22, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    let lastTime = performance.now();
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) * 0.001);
+      lastTime = now;
+      const t = now * 0.001;
+
+      // Sky Background
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#0a0e1f');
+      sky.addColorStop(0.6, '#151c38');
+      sky.addColorStop(1, '#221c33');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Crescent Moon
+      const mx = W * 0.84;
+      const my = H * 0.22;
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.arc(mx, my, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f1429';
+      ctx.beginPath();
+      ctx.arc(mx - 5, my - 3, 12.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Twinkling Stars
+      stars.forEach((s) => {
+        const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        ctx.fillStyle = `rgba(255, 248, 235, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Floating Paper Lanterns
+      if (lanterns.length < 11 && Math.random() < 0.02) {
+        spawnLantern(Math.random() * W, H + 20);
+      }
+      for (let i = lanterns.length - 1; i >= 0; i--) {
+        const l = lanterns[i];
+        l.y += l.vy;
+        l.x += Math.sin(t * 1.4 + l.phase) * 0.3;
+        if (l.y < -40) {
+          lanterns.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(l.x, l.y);
+        ctx.scale(l.scale, l.scale);
+        const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
+        glow.addColorStop(0, 'rgba(253, 186, 116, 0.42)');
+        glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.roundRect(-7, -11, 14, 20, 3);
+        ctx.fill();
+        ctx.fillStyle = '#fffbeb';
+        ctx.beginPath();
+        ctx.arc(0, 3, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw Expressive Characters & Shiba Pup
+      drawExpressiveCharacters(t, dt);
+
+      // Floating Hearts When Interacting
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        const h = hearts[i];
+        h.x += h.vx;
+        h.y += h.vy;
+        h.life -= 0.016;
+        if (h.life <= 0) {
+          hearts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, h.life);
+        ctx.translate(h.x, h.y);
+        ctx.scale(h.scale, h.scale);
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.moveTo(0, 5);
+        ctx.bezierCurveTo(-8, -2, -4, -9, 0, -4);
+        ctx.bezierCurveTo(4, -9, 8, -2, 0, 5);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      resizeCanvas();
+      goToScene(0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
